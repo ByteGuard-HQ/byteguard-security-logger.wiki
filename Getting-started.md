@@ -37,4 +37,42 @@ securityLogger.AuthnLoginSuccess(
     userId: user.Id,
     args: user.Id
 )
-```### 
+```
+
+## API Design
+
+`ByteGuard.SecurityLogger` implements the **full OWASP Logging Vocabulary**: every event type defined by OWASP exists as a corresponding method on `SecurityLogger`.
+
+### One method per event (plus an overload with metadata)
+
+For each OWASP event type, `SecurityLogger` exposes two overloads:
+
+1. A minimal overload for logging the event with just the event label parameters.
+
+```csharp
+securityLogger.Log{event}(
+    string message,
+    /* event label arguments (varies by event) */,
+    params object?[] args
+)
+```
+
+2. An overload that additionally accepts a `SecurityEventMetadata` object for richer, OWASP-recommended context (_client IP, hostname, request URI, etc._).
+
+```csharp
+securityLogger.Log{event}(
+    string message,
+    /* event label arguments (varies by event) */,
+    SecurityEventMetadata metadata,
+    params object?[] args
+)
+```
+
+### Parameter order (always the same)
+
+| Parameter             | Description                                                                                                                                                                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `message`             | The human readable log message (_typically a message template_)                                                                                                                                                                                         |
+| Event label arguments | These are the values required to form the OWASP event label, e.g.: `authn_login_success:{userId}` and `authz_fail:{userId,resource}` (_depending on the even type_). These are all nullable and will not be present in the label if provided as `null`. |
+| `metadata`            | Additional structured context recommended by OWASP (source IP, host, request URI, etc.) (_Only in the metadata method overload_)                                                                                                                        |
+| `args`                | The message template arguments from the 1st parameters                                                                                                                                                                                                  |
