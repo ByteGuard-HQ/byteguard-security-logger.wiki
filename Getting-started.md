@@ -76,3 +76,39 @@ securityLogger.Log{event}(
 | Event label arguments | These are the values required to form the OWASP event label, e.g.: `authn_login_success:{userId}` and `authz_fail:{userId,resource}` (_depending on the even type_). These are all nullable and will not be present in the label if provided as `null`. |
 | `metadata`            | Additional structured context recommended by OWASP (source IP, host, request URI, etc.) (_Only in the metadata method overload_)                                                                                                                        |
 | `args`                | The message template arguments from the 1st parameters                                                                                                                                                                                                  |
+
+### Example
+
+If an event label requires a `userId`, the call becomes:
+
+```csharp
+// Providing user ID produces label: authn_login_success:userOne
+var userId = "userOne";
+securityLogger.LogAuthnLoginSuccess(
+    "User {UserId} logged in successfully from {Ip}",   // Message template
+    userId,                                             // Label parameters
+    userId, ip);                                        // Template args
+
+// Without providing user ID produces label: authn_login_success
+securityLogger.LogAuthnLoginSuccess(
+    "User {UserId} logged in successfully from {Ip}",   // Message template
+    null,                                               // Label parameters
+    userId, ip);                                        // Template args
+```
+
+If you want to add OWASP-style context, use the metadata overload:
+
+```csharp
+securityLogger.LogAuthnLoginSuccess(
+    "User {UserId} logged in successfully from {Ip}",   // Message template
+    userId,                                             // Label parameters
+    new SecurityEventMetadata                           // Event metadata
+    {
+        SourceIp = ip,
+        Hostname = host,
+        RequestUri = requestUri
+    },
+    userId, ip);                                        // Template args
+```
+
+> ℹ️ **Note:** The exact label arguments vary per event type, based on the OWASP Logging Vocabulary definition.
